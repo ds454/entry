@@ -58,7 +58,7 @@ static_resources:
                     "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthzPerRoute
                     disabled: true
 
-              # Pings skip authentication
+              # Checking if a session is valid skip authentication
               - match:
                   path: "${AUTH_SERVICE_CONTEXT_PATH}${AUTH_SESSION_IS_VALID_PATH}"
                 route:
@@ -71,6 +71,16 @@ static_resources:
               # Logging in skips authentication
               - match:
                   path: "${AUTH_SERVICE_CONTEXT_PATH}${AUTH_SERVICE_LOGIN_PATH}"
+                route:
+                  cluster: auth_service
+                typed_per_filter_config:
+                  envoy.filters.http.ext_authz:
+                    "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthzPerRoute
+                    disabled: true
+
+              # Logging out skips authentication
+              - match:
+                  path: "${AUTH_SERVICE_CONTEXT_PATH}${AUTH_SERVICE_LOGOUT_PATH}"
                 route:
                   cluster: auth_service
                 typed_per_filter_config:
@@ -118,7 +128,7 @@ static_resources:
               transport_api_version: V3
               grpc_service:
                 envoy_grpc:
-                  cluster_name: auth_service
+                  cluster_name: extauthz
               # (if auth fails, requests should not continue into the backend)
               failure_mode_allow: false
               status_on_error:
@@ -174,6 +184,33 @@ static_resources:
       unhealthy_threshold: 2
       healthy_threshold: 1
       ${AUTH_SERVICE_HEALTH_METHOD}_health_check: {}
+
+  # Dedicated extauthz cluster for more flexibility
+  - name: extauthz
+    type: STRICT_DNS
+    dns_lookup_family: V4_ONLY
+    connect_timeout: 1s
+    lb_policy: LEAST_REQUEST
+    typed_extension_protocol_options:
+      envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+        "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+        explicit_http_config:
+          http2_protocol_options: {}
+    load_assignment:
+      cluster_name: extauthz
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address:
+                address: ${EXTAUTHZ_SERVICE_HOSTNAME}
+                port_value: ${EXTAUTHZ_SERVICE_PORT}
+    health_checks:
+    - timeout: 1s
+      interval: ${EXTAUTHZ_SERVICE_HEALTH_INTERVAL}
+      unhealthy_threshold: 2
+      healthy_threshold: 1
+      ${EXTAUTHZ_SERVICE_HEALTH_METHOD}_health_check: {}
 
   # User Service
   - name: user_service
