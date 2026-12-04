@@ -51,7 +51,7 @@ static_resources:
               - match:
                   path: "${AUTH_SERVICE_CONTEXT_PATH}${AUTH_PING_PATH}"
                 route:
-                  cluster: auth_service
+                  cluster: extauthz
                 # This skips the authentication step
                 typed_per_filter_config:
                   envoy.filters.http.ext_authz:
