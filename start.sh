@@ -1,20 +1,28 @@
 #! /bin/sh
 
-# Errors fail
+# Errors and unset variables fail
 set -eu
 
 # Check to make sure all required environment variables are set
 : "${ENTRY_PORT:?Required env variable ENTRY_PORT is missing}"
 : "${ENTRY_STREAM_IDLE_TIMEOUT_S:?Required env variable ENTRY_STREAM_IDLE_TIMEOUT_S is missing}"
+: "${AUTH_PING_PATH:?Required env variable AUTH_PING_PATH is missing}"
+: "${AUTH_SESSION_IS_VALID_PATH:?Required env variable AUTH_SESSION_IS_VALID_PATH is missing}"
+: "${AUTH_SERVICE_LOGIN_PATH:?Required env variable AUTH_SERVICE_LOGIN_PATH is missing}"
+: "${AUTH_SERVICE_LOGOUT_PATH:?Required env variable AUTH_SERVICE_LOGOUT_PATH is missing}"
 
 : "${AUTH_SERVICE_CONTEXT_PATH:?Required env variable AUTH_SERVICE_CONTEXT_PATH is missing}"
 : "${AUTH_SERVICE_HOSTNAME:?Required env variable AUTH_SERVICE_HOSTNAME is missing}"
 : "${AUTH_SERVICE_PORT:?Required env variable AUTH_SERVICE_PORT is missing}"
-: "${AUTH_SERVICE_LOGIN_PATH:?Required env variable AUTH_SERVICE_LOGIN_PATH is missing}"
 : "${AUTH_SERVICE_HEALTH_INTERVAL:?Required env variable AUTH_SERVICE_HEALTH_INTERVAL is missing}"
 : "${AUTH_SERVICE_SESSION_TOKEN_HEADER_KEY:?Required env variable AUTH_SERVICE_SESSION_TOKEN_HEADER_KEY is missing}"
 : "${AUTH_SERVICE_HEALTH_METHOD:?Required env variable AUTH_SERVICE_HEALTH_METHOD is missing}"
 : "${AUTH_SERVICE_TIMEOUT_S:?Required env variable AUTH_SERVICE_TIMEOUT_S is missing}"
+: "${EXTAUTHZ_SERVICE_HOSTNAME:?Required env variable EXTAUTHZ_SERVICE_HOSTNAME is missing}"
+: "${EXTAUTHZ_SERVICE_PORT:?Required env variable EXTAUTHZ_SERVICE_PORT is missing}"
+: "${EXTAUTHZ_SERVICE_HEALTH_INTERVAL:?Required env variable EXTAUTHZ_SERVICE_HEALTH_INTERVAL is missing}"
+: "${EXTAUTHZ_SERVICE_HEALTH_METHOD:?Required env variable EXTAUTHZ_SERVICE_HEALTH_METHOD is missing}"
+: "${USER_SERVICE_REGISTER_CONTEXT:?Required env variable USER_SERVICE_REGISTER_CONTEXT is missing}"
 
 : "${USER_SERVICE_CONTEXT_PATH:?Required env variable USER_SERVICE_CONTEXT_PATH is missing}"
 : "${USER_SERVICE_HOSTNAME:?Required env variable USER_SERVICE_HOSTNAME is missing}"
@@ -45,14 +53,22 @@ rm -f /etc/envoy/envoy.yaml
 envsubst '\
     ${ENTRY_PORT} \
     ${ENTRY_STREAM_IDLE_TIMEOUT_S} \
+    ${AUTH_PING_PATH} \
+    ${AUTH_SESSION_IS_VALID_PATH} \
     ${AUTH_SERVICE_CONTEXT_PATH} \
     ${AUTH_SERVICE_HOSTNAME} \
     ${AUTH_SERVICE_PORT} \
     ${AUTH_SERVICE_LOGIN_PATH} \
+    ${AUTH_SERVICE_LOGOUT_PATH} \
     ${AUTH_SERVICE_HEALTH_INTERVAL} \
     ${AUTH_SERVICE_SESSION_TOKEN_HEADER_KEY} \
     ${AUTH_SERVICE_HEALTH_METHOD} \
     ${AUTH_SERVICE_TIMEOUT_S} \
+    ${EXTAUTHZ_SERVICE_HOSTNAME} \
+    ${EXTAUTHZ_SERVICE_PORT} \
+    ${EXTAUTHZ_SERVICE_HEALTH_INTERVAL} \
+    ${EXTAUTHZ_SERVICE_HEALTH_METHOD} \
+    ${USER_SERVICE_REGISTER_CONTEXT} \
     ${USER_SERVICE_CONTEXT_PATH} \
     ${USER_SERVICE_HOSTNAME} \
     ${USER_SERVICE_PORT} \
