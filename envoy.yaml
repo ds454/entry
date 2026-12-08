@@ -15,8 +15,7 @@ static_resources:
           stat_prefix: grpc_ingress
           codec_type: AUTO
 
-          # Close streams that send nothing for 5 minutes
-          stream_idle_timeout: 300s
+          stream_idle_timeout: ${ENTRY_STREAM_IDLE_TIMEOUT_S}s
 
           route_config:
             name: grpc_routes
@@ -44,6 +43,7 @@ static_resources:
                   path: "${USER_SERVICE_CONTEXT_PATH}${USER_SERVICE_REGISTER_PATH}"
                 route:
                   cluster: user_service
+                  timeout: ${USER_SERVICE_TIMEOUT_S}s
                 typed_per_filter_config:
                   envoy.filters.http.ext_authz:
                     "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthzPerRoute
@@ -55,21 +55,25 @@ static_resources:
                 # ...go here.
                 route:
                   cluster: user_service
+                  timeout: ${USER_SERVICE_TIMEOUT_S}s
               
               - match:
                   prefix: ${GAME_SERVICE_CONTEXT_PATH}
                 route:
                   cluster: game_service
+                  timeout: ${GAME_SERVICE_TIMEOUT_S}s
 
               - match:
                   prefix: ${AUTH_SERVICE_CONTEXT_PATH}
                 route:
                   cluster: auth_service
+                  timeout: ${AUTH_SERVICE_TIMEOUT_S}s
                   
               - match:
                   prefix: ${COMPETITION_SERVICE_CONTEXT_PATH}
                 route:
                   cluster: competition_service
+                  timeout: ${COMPETITION_SERVICE_TIMEOUT_S}s
 
           http_filters:
           # Send all requests to the auth service, which implements the auth check...
